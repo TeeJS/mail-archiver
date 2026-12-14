@@ -135,9 +135,9 @@ direction.
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `q` | string | no | Full-text search query (subject, body, from/to). |
-| `from` | string (ISO-8601) | no | Sent-on-or-after UTC date/time filter. |
-| `to` | string (ISO-8601) | no | Sent-on-or-before UTC date/time filter. |
+| `q` | string | no | Search query; see [Search query syntax](#search-query-syntax). |
+| `from` | string (ISO-8601) | no | Sent-on-or-after UTC date/time filter. A date, not the sender: use `q=from:...` for that. |
+| `to` | string (ISO-8601) | no | Sent-on-or-before UTC date/time filter. A date, not the recipient: use `q=to:...` for that. |
 | `accountId` | integer | no | Restrict to a single mail account id. |
 | `folder` | string | no | Restrict to a single folder full path (e.g. `INBOX`). |
 | `direction` | string | no | `incoming` or `outgoing`. |
@@ -151,6 +151,27 @@ direction.
 `subject`, `from`, `to`, `sentDate`, `isOutgoing`, `hasAttachments` and
 `folderName`. Pass a returned `id` to `get_email` for the full body and
 attachment list.
+
+#### Search query syntax
+
+`q` uses the same syntax as the search box in the web UI and the REST API. All
+terms must match.
+
+| Form | Example | Matches |
+| --- | --- | --- |
+| Plain word | `invoice` | Whole words starting with the term, in subject, body, from, to, cc and bcc. |
+| Field term | `from:example.com` | Any part of that one field, case-insensitive. Fields: `subject`, `body`, `from`, `to`. |
+| Field phrase | `subject:"quarterly report"` | As above, for a value with spaces. |
+| Quoted phrase | `"quarterly report"` | The words in that order. |
+
+An email address or host name is indexed as **one word**. A plain `example.com`
+therefore does not find mail from `sender@example.com`, and neither does the
+quoted form; the full address `sender@example.com` does. To search by sender
+or recipient domain, or by any other part of an address, use a field term:
+`from:example.com`, `to:example.com`.
+
+A term with any other prefix before a colon (for example `cc:alice` or a pasted
+`https://...` link) is ignored.
 
 ### get_email
 

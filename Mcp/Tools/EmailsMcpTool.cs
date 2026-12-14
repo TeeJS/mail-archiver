@@ -52,11 +52,11 @@ public class EmailsMcpTool : McpToolBase
     }
 
     [McpServerTool(Name = "search_emails")]
-    [Description("Searches archived emails by full-text query, date range, account, folder and direction (incoming/outgoing). Returns a paged list of email summaries (id, subject, from, to, sent date, has attachments, folder). Use get_email with a returned id for the full body and attachment list.")]
+    [Description("Searches archived emails by full-text query, date range, account, folder and direction (incoming/outgoing). To find mail by sender or recipient put a field term in q, e.g. q=from:example.com or q=to:alice; the from and to parameters are date filters, not addresses. Returns a paged list of email summaries (id, subject, from, to, sent date, has attachments, folder). Use get_email with a returned id for the full body and attachment list.")]
     public async Task<PagedResultDto<EmailSummaryDto>> SearchEmailsAsync(
-        [Description("Full-text search query (subject, body, from/to). Optional.")] string? q = null,
-        [Description("Filter: emails sent on or after this date/time (ISO-8601, UTC). Optional.")] DateTime? from = null,
-        [Description("Filter: emails sent on or before this date/time (ISO-8601, UTC). Optional.")] DateTime? to = null,
+        [Description("Search query. Optional. All terms must match. A plain word is a full-text prefix match on whole words in subject, body, from, to, cc and bcc; an email address or host name is indexed as one word, so a bare domain such as example.com does NOT match mail from sender@example.com. Use a field term for that: from:example.com, to:alice, subject:invoice and body:refund match any part of that field, case-insensitive (fields: subject, body, from, to; quote a value with spaces, e.g. subject:\"quarterly report\"; a term with any other prefix before a colon is ignored). \"quoted words\" match an exact phrase.")] string? q = null,
+        [Description("Date filter: emails sent on or after this date/time (ISO-8601, UTC). Not the sender; use q=from:... for that. Optional.")] DateTime? from = null,
+        [Description("Date filter: emails sent on or before this date/time (ISO-8601, UTC). Not the recipient; use q=to:... for that. Optional.")] DateTime? to = null,
         [Description("Restrict to a single mail account id. Optional.")] int? accountId = null,
         [Description("Restrict to a single folder full path (e.g. INBOX). Optional.")] string? folder = null,
         [Description("Direction filter: 'incoming' or 'outgoing'. Optional.")] string? direction = null,
